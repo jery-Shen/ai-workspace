@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runner 设置</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="settings.js"></script>
+</head>
+<body>
+  <header id="settingsHeader">
+    
+    <div>
+      <div class="title"><h1>Runner 设置</h1><span id="status" role="status">未启动</span></div>
+      <p>AI Workspace Runner · 本机编码</p>
+    </div>
+    <button id="openPreview" type="button">
+      <svg aria-hidden="true"><use href="settings.icons.svg#panels-top-left"/></svg>
+      打开预览<span id="previewCount" hidden></span>
+    </button>
+  </header>
+  <div id="preview" hidden>
+    <div class="tab-strip">
+      <div id="tabs" role="tablist" aria-label="预览标签页"></div>
+      <button id="newTab" aria-label="新建标签页" title="新建标签页"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="backToSettings"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回配置</button>
+    </div>
+    <div class="toolbar">
+      <button id="back" title="后退" aria-label="后退"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="forward" title="前进" aria-label="前进"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="reload" title="刷新" aria-label="刷新"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button>
+      <div class="address-bar">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <input id="address" type="text" aria-label="网址" placeholder="输入网址，按回车访问" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div id="blankTab" hidden><h2>新标签页</h2><p>在上方输入网址，或等待任务打开页面</p></div>
+  </div>
+  <template id="tabTemplate">
+    <div class="tab">
+      <button role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span></span></button>
+      <button class="close-tab"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+  </template>
+  <form id="settings" autocomplete="off">
+    <main>
+      <fieldset id="fields" disabled>
+        <section aria-labelledby="connectionTitle">
+          <div class="heading">
+            <h2 id="connectionTitle">工作台连接</h2>
+            <p class="locked"><svg aria-hidden="true"><use href="settings.icons.svg#lock-keyhole"/></svg>停止后可修改连接和已有仓库</p>
+            <button id="rebind" type="button" hidden><svg aria-hidden="true"><use href="settings.icons.svg#refresh-cw"/></svg>重新配对</button>
+          </div>
+          <div class="grid connection">
+            <label>工作台地址
+              <span class="control">
+                <svg aria-hidden="true"><use href="settings.icons.svg#globe"/></svg>
+                <input id="hub" type="url" placeholder="https://ai.example.com" required>
+              </span>
+            </label>
+            <label>设备名称
+              <span class="control">
+                <svg aria-hidden="true"><use href="settings.icons.svg#laptop"/></svg>
+                <input id="name" maxlength="200" placeholder="我的开发电脑" required>
+              </span>
+            </label>
+          </div>
+          <div id="pairing">
+            <label>配对码<input id="code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="8 位数字" aria-describedby="pairingHint"></label>
+            <p id="pairingHint">首次配对或换绑时，请在工作台的「本机编码」页面生成配对码。</p>
+          </div>
+        </section>
+        <section aria-labelledby="reposTitle">
+          <div class="heading">
+            <h2 id="reposTitle">本机仓库 <span id="count"></span></h2>
+            <p class="locked"><svg aria-hidden="true"><use href="settings.icons.svg#shield-check"/></svg>仅同步仓库 ID 和名称</p>
+            <button id="add" type="button"><svg aria-hidden="true"><use href="settings.icons.svg#plus"/></svg>添加仓库</button>
+          </div>
+          <p class="repo-hint">选择已有提交记录的 Git 仓库根目录。连接时仅同步仓库 ID 和名称。</p>
+          <div class="columns" aria-hidden="true"><span></span><span>显示名称</span><span>仓库 ID</span><span>本机路径</span></div>
+          <div id="repos"></div>
+          <div id="empty">
+            <svg aria-hidden="true"><use href="settings.icons.svg#folder-git-2"/></svg>
+            <strong>还没有本机仓库</strong>
+          </div>
+        </section>
+        <details>
+          <summary>
+            <svg aria-hidden="true"><use href="settings.icons.svg#sliders-horizontal"/></svg>
+            高级设置<span>任务并发数与数据目录</span>
+            <svg aria-hidden="true"><use href="settings.icons.svg#chevron-right"/></svg>
+          </summary>
+          <div class="grid advanced-grid">
+            <label>最大并发任务数<input id="maxConcurrency" type="number" min="1" max="10" step="1" required></label>
+            <div>
+              <label for="data">数据目录</label>
+              <div class="line"><input id="data" required><button type="button" id="chooseData"><svg aria-hidden="true"><use href="settings.icons.svg#folder-open"/></svg>选择父目录</button></div>
+            </div>
+          </div>
+          <p>并发任务数为 1 至 10，默认 3。数据目录存放设备凭据和任务状态。选择父目录后，自动使用其 .data 子目录。</p>
+          <p id="file"></p>
+        </details>
+      </fieldset>
+    </main>
+    <footer>
+      <div class="feedback">
+        <svg aria-hidden="true"><use href="settings.icons.svg#info"/></svg>
+        <svg aria-hidden="true"><use href="settings.icons.svg#circle-alert"/></svg>
+        <p id="message" role="status" aria-live="polite">设置保存在本机</p>
+      </div>
+      <button id="save" type="button" disabled>仅保存</button>
+      <button id="start" class="primary" type="submit" disabled>保存并启动</button>
+      <button id="stop" type="button" hidden><svg aria-hidden="true"><use href="settings.icons.svg#square"/></svg>停止 Runner</button>
+    </footer>
+  </form>
+  <template id="repo">
+    <div class="repo">
+      <span class="repo-icon" aria-hidden="true"></span>
+      <input class="name" aria-label="显示名称" required maxlength="200" placeholder="我的 GitLab 项目">
+      <div class="repo-id">
+        <span>仓库 ID</span>
+        <input class="id" aria-label="仓库 ID" required maxlength="128" placeholder="my-project">
+      </div>
+      <div class="control">
+        <input aria-label="本机仓库路径" class="path" required placeholder="仓库根目录的完整路径">
+        <button type="button" class="browse" aria-label="选择目录" title="选择目录"><svg aria-hidden="true"><use href="settings.icons.svg#folder-open"/></svg></button>
+      </div>
+      <button type="button" class="remove" aria-label="移除仓库" title="移除仓库"><svg aria-hidden="true"><use href="settings.icons.svg#trash-2"/></svg></button>
+    </div>
+  </template>
+</body>
+</html>
